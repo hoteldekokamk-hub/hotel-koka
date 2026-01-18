@@ -1,0 +1,2797 @@
+<!DOCTYPE html>
+<html lang="mk">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Хотел Де КОКА - Финансии</title>
+    <script src="https://cdn.sheetjs.com/xlsx-0.20.1/package/dist/xlsx.full.min.js"></script>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            padding: 20px;
+            min-height: 100vh;
+        }
+
+        .container {
+            max-width: 1400px;
+            margin: 0 auto;
+            background: white;
+            border-radius: 15px;
+            box-shadow: 0 10px 40px rgba(0,0,0,0.2);
+            padding: 30px;
+        }
+
+        h1 {
+            text-align: center;
+            color: #667eea;
+            margin-bottom: 10px;
+            font-size: 2.5em;
+        }
+
+        .subtitle {
+            text-align: center;
+            color: #666;
+            margin-bottom: 30px;
+            font-size: 1.1em;
+        }
+        .sync-status {
+            text-align: center;
+            padding: 10px;
+            border-radius: 5px;
+            margin-bottom: 20px;
+            font-weight: 600;
+        }
+
+        .sync-status.success {
+            background: #d4edda;
+            color: #155724;
+            border: 1px solid #c3e6cb;
+        }
+
+        .sync-status.error {
+            background: #f8d7da;
+            color: #721c24;
+            border: 1px solid #f5c6cb;
+        }
+
+        .sync-status.loading {
+            background: #d1ecf1;
+            color: #0c5460;
+            border: 1px solid #bee5eb;
+        }
+
+        .sync-status.hidden {
+            display: none;
+        }
+
+
+        .form-section {
+            background: #f8f9fa;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .form-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(250px, 1fr));
+            gap: 15px;
+            margin-bottom: 20px;
+        }
+
+        .form-group {
+            display: flex;
+            flex-direction: column;
+            position: relative;
+        }
+
+        .form-group.full-width {
+            grid-column: 1 / -1;
+        }
+
+        label {
+            font-weight: 600;
+            margin-bottom: 5px;
+            color: #333;
+        }
+
+        input[type="text"],
+        input[type="number"],
+        input[type="date"],
+        select,
+        textarea {
+            padding: 12px;
+            border: 2px solid #ddd;
+            border-radius: 8px;
+            font-size: 16px;
+            transition: border-color 0.3s;
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+        }
+
+        textarea {
+            resize: vertical;
+            min-height: 80px;
+        }
+
+        input[type="text"]:focus,
+        input[type="number"]:focus,
+        input[type="date"]:focus,
+        select:focus,
+        textarea:focus {
+            outline: none;
+            border-color: #667eea;
+        }
+
+        .checkbox-group {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            margin-top: 10px;
+        }
+
+        input[type="checkbox"] {
+            width: 20px;
+            height: 20px;
+            cursor: pointer;
+        }
+
+        .btn {
+            padding: 10px 20px;
+            border: none;
+            border-radius: 8px;
+            font-size: 14px;
+            font-weight: 600;
+            cursor: pointer;
+            transition: all 0.3s;
+        }
+
+        .btn-primary {
+            background: #667eea;
+            color: white;
+        }
+
+        .btn-primary:hover {
+            background: #5568d3;
+            transform: translateY(-2px);
+        }
+
+        .btn-danger {
+            background: #e74c3c;
+            color: white;
+        }
+
+        .btn-danger:hover {
+            background: #c0392b;
+        }
+
+        .btn-success {
+            background: #27ae60;
+            color: white;
+        }
+
+        .btn-success:hover {
+            background: #229954;
+        }
+
+        .btn-warning {
+            background: #f39c12;
+            color: white;
+        }
+
+        .btn-warning:hover {
+            background: #e67e22;
+        }
+
+        .btn-info {
+            background: #3498db;
+            color: white;
+        }
+
+        .btn-info:hover {
+            background: #2980b9;
+        }
+
+        .btn-small {
+            font-size: 12px;
+            padding: 6px 12px;
+            white-space: nowrap;
+        }
+
+        .btn-table {
+            font-size: 10px;
+            padding: 4px 8px;
+            border-radius: 4px;
+            white-space: nowrap;
+        }
+
+        .filter-section {
+            background: #e8f4f8;
+            padding: 25px;
+            border-radius: 10px;
+            margin-bottom: 30px;
+        }
+
+        .filter-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 15px;
+            margin-bottom: 15px;
+        }
+
+        .search-box {
+            grid-column: 1 / -1;
+        }
+
+        .table-section {
+            overflow-x: auto;
+        }
+
+        table {
+            width: 100%;
+            border-collapse: collapse;
+            margin-top: 20px;
+        }
+
+        th {
+            background: #667eea;
+            color: white;
+            padding: 12px 8px;
+            text-align: left;
+            font-weight: 600;
+            font-size: 14px;
+        }
+
+        td {
+            padding: 10px 8px;
+            border-bottom: 1px solid #ddd;
+            font-size: 14px;
+        }
+
+        tr:hover {
+            background: #f8f9fa;
+        }
+
+        .status-paid {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .status-unpaid {
+            color: #e74c3c;
+            font-weight: 600;
+        }
+
+        .status-partial {
+            color: #f39c12;
+            font-weight: 600;
+        }
+
+        .summary {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(200px, 1fr));
+            gap: 20px;
+            margin-bottom: 30px;
+        }
+
+        .summary-card {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            text-align: center;
+            cursor: pointer;
+            transition: all 0.3s;
+            position: relative;
+            overflow: hidden;
+        }
+
+        .summary-card:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 8px 20px rgba(0,0,0,0.3);
+        }
+
+        .summary-card.active {
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            box-shadow: 0 8px 20px rgba(243, 156, 18, 0.5);
+        }
+
+        .summary-card h3 {
+            font-size: 1em;
+            margin-bottom: 10px;
+            opacity: 0.9;
+        }
+
+        .summary-card p {
+            font-size: 2em;
+            font-weight: 700;
+        }
+
+        .actions {
+            display: flex;
+            gap: 5px;
+            flex-wrap: wrap;
+            justify-content: flex-start;
+        }
+
+        .modal {
+            display: none;
+            position: fixed;
+            z-index: 1000;
+            left: 0;
+            top: 0;
+            width: 100%;
+            height: 100%;
+            background-color: rgba(0,0,0,0.5);
+            overflow-y: auto;
+        }
+
+        .modal-content {
+            background-color: white;
+            margin: 5% auto;
+            padding: 30px;
+            border-radius: 15px;
+            width: 90%;
+            max-width: 800px;
+            max-height: 80vh;
+            overflow-y: auto;
+        }
+
+        .modal-header {
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            margin-bottom: 20px;
+        }
+
+        .close {
+            font-size: 28px;
+            font-weight: bold;
+            cursor: pointer;
+            color: #aaa;
+        }
+
+        .close:hover {
+            color: #000;
+        }
+
+        .history-dropdown {
+            display: none;
+            position: absolute;
+            top: 100%;
+            left: 0;
+            right: 0;
+            background: white;
+            border: 2px solid #667eea;
+            border-radius: 8px;
+            max-height: 300px;
+            overflow-y: auto;
+            z-index: 100;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.15);
+            margin-top: 5px;
+        }
+
+        .history-dropdown.show {
+            display: block;
+        }
+
+        .history-item {
+            padding: 12px 15px;
+            border-bottom: 1px solid #eee;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+
+        .history-item:hover {
+            background: #f0f4ff;
+        }
+
+        .history-item:last-child {
+            border-bottom: none;
+        }
+
+        .history-item-company {
+            font-weight: 600;
+            color: #333;
+            margin-bottom: 5px;
+        }
+
+        .history-item-details {
+            font-size: 0.9em;
+            color: #666;
+        }
+
+        .history-item-account {
+            color: #667eea;
+            font-family: monospace;
+        }
+
+        .history-item-amount {
+            color: #27ae60;
+            font-weight: 600;
+        }
+
+        .history-badge {
+            display: inline-block;
+            background: #667eea;
+            color: white;
+            padding: 2px 8px;
+            border-radius: 12px;
+            font-size: 0.8em;
+            margin-left: 10px;
+        }
+
+        .no-history {
+            padding: 15px;
+            text-align: center;
+            color: #999;
+            font-style: italic;
+        }
+
+        .payment-info {
+            background: #f0f4ff;
+            padding: 15px;
+            border-radius: 8px;
+            margin-top: 15px;
+        }
+
+        .payment-info-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 8px 0;
+            border-bottom: 1px solid #ddd;
+        }
+
+        .payment-info-row:last-child {
+            border-bottom: none;
+            font-weight: 700;
+            font-size: 1.1em;
+            color: #667eea;
+            margin-top: 10px;
+            padding-top: 15px;
+            border-top: 2px solid #667eea;
+        }
+
+        .payments-list {
+            margin-top: 20px;
+        }
+
+        .payment-item {
+            background: #fff;
+            padding: 12px;
+            border-radius: 8px;
+            margin-bottom: 10px;
+            border: 1px solid #ddd;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+        }
+
+        .payment-item.editing {
+            border: 2px solid #667eea;
+            background: #f0f4ff;
+        }
+
+        .payment-item-info {
+            flex: 1;
+        }
+
+        .payment-item-date {
+            color: #666;
+            font-size: 0.9em;
+            margin-bottom: 5px;
+        }
+
+        .payment-item-amount {
+            color: #27ae60;
+            font-weight: 600;
+            font-size: 1.1em;
+        }
+
+        .payment-edit-form {
+            display: none;
+            flex: 1;
+            gap: 10px;
+        }
+
+        .payment-edit-form.active {
+            display: flex;
+            flex-direction: column;
+        }
+
+        .progress-bar {
+            width: 100%;
+            height: 25px;
+            background: #e0e0e0;
+            border-radius: 12px;
+            overflow: hidden;
+            margin: 15px 0;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: linear-gradient(90deg, #27ae60 0%, #2ecc71 100%);
+            transition: width 0.3s ease;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            font-weight: 600;
+            font-size: 0.9em;
+        }
+
+        .detail-table {
+            width: 100%;
+            margin-top: 20px;
+        }
+
+        .detail-row {
+            display: flex;
+            justify-content: space-between;
+            padding: 10px 0;
+            border-bottom: 1px solid #eee;
+        }
+
+        .detail-label {
+            font-weight: 600;
+            color: #333;
+        }
+
+        .detail-value {
+            color: #667eea;
+            font-weight: 600;
+        }
+
+        /* Кумулативна калкулација */
+        .company-summary {
+            display: none;
+            background: linear-gradient(135deg, #f39c12 0%, #e67e22 100%);
+            color: white;
+            padding: 20px;
+            border-radius: 10px;
+            margin-bottom: 20px;
+            box-shadow: 0 4px 15px rgba(243, 156, 18, 0.3);
+        }
+
+        .company-summary.show {
+            display: block;
+        }
+
+        .company-summary h3 {
+            font-size: 1.3em;
+            margin-bottom: 15px;
+            display: flex;
+            align-items: center;
+            gap: 10px;
+        }
+
+        .company-summary-grid {
+            display: grid;
+            grid-template-columns: repeat(auto-fit, minmax(180px, 1fr));
+            gap: 15px;
+            margin-top: 15px;
+        }
+
+        .company-summary-item {
+            background: rgba(255, 255, 255, 0.2);
+            padding: 15px;
+            border-radius: 8px;
+            text-align: center;
+        }
+
+        .company-summary-item-label {
+            font-size: 0.9em;
+            opacity: 0.9;
+            margin-bottom: 8px;
+        }
+
+        .company-summary-item-value {
+            font-size: 1.5em;
+            font-weight: 700;
+        }
+
+        @media print {
+            body {
+                background: white;
+                padding: 0;
+            }
+            
+            .container {
+                box-shadow: none;
+            }
+            
+            .btn, .filter-section, .form-section {
+                display: none !important;
+            }
+            
+            .summary-card {
+                break-inside: avoid;
+            }
+        }
+
+        @media (max-width: 768px) {
+            .form-grid,
+            .filter-grid {
+                grid-template-columns: 1fr;
+            }
+            
+            h1 {
+                font-size: 1.8em;
+            }
+            
+            .container {
+                padding: 15px;
+            }
+
+            .actions {
+                flex-direction: column;
+            }
+
+            .btn-table {
+                width: 100%;
+            }
+
+            .summary-card p {
+                font-size: 1.5em;
+            }
+
+            .payment-item {
+                flex-direction: column;
+                gap: 10px;
+            }
+
+            .company-summary-grid {
+                grid-template-columns: 1fr;
+            }
+        }
+    
+        /* Accordion стилови за години */
+        .year-accordion {
+            margin-bottom: 15px;
+        }
+
+        .year-header {
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+            padding: 15px 20px;
+            border-radius: 10px;
+            cursor: pointer;
+            display: flex;
+            justify-content: space-between;
+            align-items: center;
+            transition: all 0.3s;
+            box-shadow: 0 3px 10px rgba(102, 126, 234, 0.3);
+        }
+
+        .year-header:hover {
+            transform: translateY(-2px);
+            box-shadow: 0 5px 15px rgba(102, 126, 234, 0.4);
+        }
+
+        .year-header-left {
+            display: flex;
+            align-items: center;
+            gap: 15px;
+        }
+
+        .year-title {
+            font-size: 1.3em;
+            font-weight: 700;
+        }
+
+        .year-stats {
+            display: flex;
+            gap: 20px;
+            font-size: 0.9em;
+            opacity: 0.95;
+        }
+
+        .year-stat {
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .year-toggle {
+            font-size: 1.5em;
+            transition: transform 0.3s;
+        }
+
+        .year-accordion.collapsed .year-toggle {
+            transform: rotate(-90deg);
+        }
+
+        .year-content {
+            margin-top: 10px;
+            border-radius: 10px;
+            overflow: hidden;
+            box-shadow: 0 2px 8px rgba(0,0,0,0.1);
+        }
+
+        .year-accordion.collapsed .year-content {
+            display: none;
+        }
+
+        .year-content table {
+            margin-top: 0;
+        }
+
+        /* Toast Notification - долу десно */
+        .toast-notification {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            background: #155724;
+            color: white;
+            padding: 15px 20px;
+            border-radius: 8px;
+            box-shadow: 0 4px 12px rgba(0,0,0,0.3);
+            font-weight: 600;
+            z-index: 10000;
+            display: none;
+            animation: slideIn 0.3s ease-out;
+        }
+
+        .toast-notification.show {
+            display: block;
+        }
+
+        .toast-notification.success {
+            background: #155724;
+            border: 2px solid #c3e6cb;
+        }
+
+        .toast-notification.error {
+            background: #721c24;
+            border: 2px solid #f5c6cb;
+        }
+
+        .toast-notification.loading {
+            background: #0c5460;
+            border: 2px solid #bee5eb;
+        }
+
+        @keyframes slideIn {
+            from {
+                transform: translateX(400px);
+                opacity: 0;
+            }
+            to {
+                transform: translateX(0);
+                opacity: 1;
+            }
+        }
+
+</style>
+</head>
+<body>
+    <!-- Toast Notification -->
+    <div id="toastNotification" class="toast-notification"></div>
+
+    <div class="container">
+        <h1>🏨 Хотел Де КОКА</h1>
+        <p class="subtitle">Систем за следење на влезни фактури</p>
+
+                <div style="margin-bottom: 20px;">
+  <button type="button" class="btn btn-primary" onclick="openAddInvoiceModal()">➕ Додади нова фактура</button>
+</div>
+
+<!-- Add Invoice Modal -->
+<div id="addInvoiceModal" class="modal">
+  <div class="modal-content">
+    <div class="modal-header">
+      <h2 style="margin:0;">➕ Додади нова фактура</h2>
+      <span class="close" onclick="closeAddInvoiceModal()">&times;</span>
+    </div>
+
+    <!-- ВАЖНО: ID/полиња остануваат исти за да не се менува логиката -->
+    <form id="invoiceForm">
+      <div class="form-grid">
+        <div class="form-group">
+          <label for="companyName">Име на фирма *</label>
+          <input type="text" id="companyName" placeholder="Име на фирма" required>
+          <div id="companyHistory" class="history-dropdown"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="invoiceNumber">Број на фактура *</label>
+          <input type="text" id="invoiceNumber" placeholder="Број на фактура" required>
+        </div>
+
+        <div class="form-group">
+          <label for="bankAccount">Жиро сметка *</label>
+          <input type="text" id="bankAccount" placeholder="210-0000000000000-00" required>
+          <div id="accountHistory" class="history-dropdown"></div>
+        </div>
+
+        <div class="form-group">
+          <label for="amount">Сума (ден) *</label>
+          <input type="number" id="amount" placeholder="0.00" step="0.01" required>
+        </div>
+
+        <div class="form-group">
+          <label for="entryDate">Датум на фактура *</label>
+          <input type="date" id="entryDate" required>
+        </div>
+
+        <div class="form-group">
+          <label for="dueDate">Валута на фактура (рок) *</label>
+          <input type="date" id="dueDate" required>
+        </div>
+
+        <div class="form-group full-width">
+          <label for="notes">Забелешка</label>
+          <textarea id="notes" placeholder="Дополнителни забелешки (опционално)"></textarea>
+        </div>
+
+        <div class="form-group full-width" style="margin-top: 10px;">
+          <label style="font-weight:600;">Статус на плаќање *</label>
+          <div style="display:flex; gap:15px; flex-wrap:wrap;">
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="radio" name="initialStatus" value="unpaid" checked>
+              Неплатено
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="radio" name="initialStatus" value="paid">
+              Платено
+            </label>
+            <label style="display:flex; align-items:center; gap:8px; cursor:pointer;">
+              <input type="radio" name="initialStatus" value="partial">
+              Делумно платено
+            </label>
+          </div>
+        </div>
+
+        <div class="form-group" id="partialPaidGroup" style="display:none;">
+          <label for="partialPaidAmount">Делумно платено (ден) *</label>
+          <input type="number" id="partialPaidAmount" placeholder="0.00" step="0.01" min="0">
+        </div>
+
+        <!-- Задржано (скриено) за компатибилност со постоечката логика -->
+        <input type="checkbox" id="isPaidCash" style="display:none;">
+      </div>
+
+      <div style="margin-top: 20px; display:flex; gap:10px; justify-content:flex-end; flex-wrap:wrap;">
+        <button type="button" class="btn btn-danger" onclick="closeAddInvoiceModal()">Откажи</button>
+        <button type="submit" class="btn btn-primary">💾 Зачувај фактура</button>
+      </div>
+    </form>
+  </div>
+</div>
+
+
+<div id="syncStatus" class="sync-status hidden"></div>
+
+        <div class="summary">
+            <div class="summary-card" id="cardTotal" onclick="showAllInvoices()">
+                <h3>Вкупно фактури</h3>
+                <p id="totalInvoices">0</p>
+            </div>
+            <div class="summary-card" id="cardDisplayed" onclick="showDetailReport('displayed')">
+                <h3>Прикажани фактури</h3>
+                <p id="displayedInvoices">0</p>
+            </div>
+            <div class="summary-card" id="cardTotalAmount" onclick="showDetailReport('total')">
+                <h3>Вкупна вредност</h3>
+                <p id="totalAmount">0 ден</p>
+            </div>
+            <div class="summary-card" id="cardPaid" onclick="showDetailReport('paid')">
+                <h3>Платени</h3>
+                <p id="paidAmount">0 ден</p>
+            </div>
+            <div class="summary-card" id="cardUnpaid" onclick="showDetailReport('unpaid')">
+                <h3>Неплатени</h3>
+                <p id="unpaidAmount">0 ден</p>
+            </div>
+        </div>
+
+        <div class="filter-section">
+            <h2 style="margin-bottom: 20px;">🔍 Филтри за пребарување</h2>
+            <div class="search-box form-group">
+                <label for="globalSearch">Пребарај по сите полиња</label>
+                <input type="text" id="globalSearch" placeholder="Пребарај...">
+            </div>
+            <div class="filter-grid">
+                <div class="form-group">
+                    <label for="filterStatus">Статус</label>
+                    <select id="filterStatus">
+                        <option value="">Сите</option>
+                        <option value="paid">Платени</option>
+                        <option value="partial">Делумно платени</option>
+                        <option value="unpaid">Неплатени</option>
+                    </select>
+                </div>
+                <div class="form-group">
+                    <label for="filterCompany">Фирма</label>
+                    <input type="text" id="filterCompany" placeholder="Име на фирма">
+                </div>
+                <div class="form-group">
+                    <label for="filterAccount">Жиро сметка</label>
+                    <input type="text" id="filterAccount" placeholder="Жиро сметка">
+                </div>
+                <div class="form-group">
+                    <label for="filterInvoiceNumber">Број на фактура</label>
+                    <input type="text" id="filterInvoiceNumber" placeholder="Број на фактура">
+                </div>
+                <div class="form-group">
+                    <label for="filterDateFrom">Датум од</label>
+                    <input type="date" id="filterDateFrom">
+                </div>
+                <div class="form-group">
+                    <label for="filterDateTo">Датум до</label>
+                    <input type="date" id="filterDateTo">
+                </div>
+            </div>
+            <div style="margin-top: 15px; display: flex; gap: 10px; flex-wrap: wrap;">
+                <button class="btn btn-warning" onclick="clearFilters()">🔄 Ресетирај филтри</button>
+                <button class="btn btn-info" onclick="generateMonthlyReport()">📊 Месечен извештај</button>
+                <button class="btn btn-success" onclick="exportToCSV()">📥 Експорт CSV</button>
+                <button class="btn btn-warning" onclick="document.getElementById('csvFileInput').click()">📤 Импорт CSV</button>
+                <button class="btn btn-warning" onclick="document.getElementById('excelFileInput').click()">📤 Импорт Excel</button>
+                <button class="btn btn-primary" onclick="printReport()">🖨️ Принтај</button>
+                
+                <button class="btn btn-info" onclick="checkForDuplicates()">🔍 Провери дупликати</button>
+            </div>
+            <input type="file" id="csvFileInput" accept=".csv" style="display: none;" onchange="importFromCSV(event)">
+            <input type="file" id="excelFileInput" accept=".xlsx,.xls" style="display: none;" onchange="importFromExcel(event)">
+        </div>
+
+        <!-- Кумулативна калкулација по фирма -->
+        <div id="companySummary" class="company-summary">
+            <h3>
+                <span>🏢</span>
+                <span id="companySummaryName"></span>
+            </h3>
+            <div class="company-summary-grid">
+                <div class="company-summary-item">
+                    <div class="company-summary-item-label">Број на фактури</div>
+                    <div class="company-summary-item-value" id="companyInvoiceCount">0</div>
+                </div>
+                <div class="company-summary-item">
+                    <div class="company-summary-item-label">Вкупна вредност</div>
+                    <div class="company-summary-item-value" id="companyTotalAmount">0 ден</div>
+                </div>
+                <div class="company-summary-item">
+                    <div class="company-summary-item-label">Платено</div>
+                    <div class="company-summary-item-value" id="companyPaidAmount">0 ден</div>
+                </div>
+                <div class="company-summary-item">
+                    <div class="company-summary-item-label">Остаток (должам)</div>
+                    <div class="company-summary-item-value" id="companyRemainingAmount">0 ден</div>
+                </div>
+            </div>
+        </div>
+
+        <div class="table-section">
+            <h2 style="margin-bottom: 15px;">📋 Листа на фактури</h2>
+            <table id="invoiceTable">
+                <thead>
+                    <tr>
+                        <th>#</th>
+                        <th>Фирма</th>
+                        <th>Број фактура</th>
+                        <th>Жиро сметка</th>
+                        <th>Вкупна сума</th>
+                        <th>Платено</th>
+                        <th>Остаток</th>
+                        <th>Датум</th>
+                        <th>Валута</th>
+                        <th>Статус</th>
+                        <th class="no-print">Акции</th>
+                    </tr>
+                </thead>
+                <tbody id="invoiceTableBody">
+                </tbody>
+            </table>
+        </div>
+    </div>
+
+    <!-- Modal за едитување -->
+    <div id="editModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>✏️ Измени фактура</h2>
+                <span class="close" onclick="closeEditModal()">&times;</span>
+            </div>
+            <form id="editForm">
+                <input type="hidden" id="editIndex">
+                <div class="form-grid">
+                    <div class="form-group">
+                        <label for="editCompanyName">Име на фирма *</label>
+                        <input type="text" id="editCompanyName" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editInvoiceNumber">Број на фактура *</label>
+                        <input type="text" id="editInvoiceNumber" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editBankAccount">Жиро сметка *</label>
+                        <input type="text" id="editBankAccount" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editAmount">Сума (ден) *</label>
+                        <input type="number" id="editAmount" step="0.01" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editEntryDate">Датум на фактура *</label>
+                        <input type="date" id="editEntryDate" required>
+                    </div>
+                    <div class="form-group">
+                        <label for="editDueDate">Валута на фактура *</label>
+                        <input type="date" id="editDueDate" required>
+                    </div>
+                    <div class="form-group full-width">
+                        <label for="editNotes">Забелешка</label>
+                        <textarea id="editNotes" placeholder="Дополнителни забелешки (опционално)"></textarea>
+                    </div>
+                </div>
+                <div style="margin-top: 20px; display: flex; gap: 10px;">
+                    <button type="submit" class="btn btn-primary">💾 Зачувај измени</button>
+                    <button type="button" class="btn btn-danger" onclick="closeEditModal()">Откажи</button>
+                </div>
+            </form>
+        </div>
+    </div>
+
+    <!-- Modal за плаќања -->
+    <div id="paymentModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2>💰 Плаќања за фактура</h2>
+                <span class="close" onclick="closePaymentModal()">&times;</span>
+            </div>
+            <div id="paymentModalContent">
+                <div class="payment-info">
+                    <div class="payment-info-row">
+                        <span>Фактура:</span>
+                        <strong id="paymentInvoiceNumber"></strong>
+                    </div>
+                    <div class="payment-info-row">
+                        <span>Фирма:</span>
+                        <strong id="paymentCompanyName"></strong>
+                    </div>
+                    <div class="payment-info-row">
+                        <span>Вкупна сума:</span>
+                        <strong id="paymentTotalAmount"></strong>
+                    </div>
+                    <div class="payment-info-row">
+                        <span>Платено:</span>
+                        <strong id="paymentPaidAmount" style="color: #27ae60;"></strong>
+                    </div>
+                    <div class="payment-info-row">
+                        <span>Остаток:</span>
+                        <strong id="paymentRemainingAmount" style="color: #e74c3c;"></strong>
+                    </div>
+                </div>
+
+                <div class="progress-bar" style="margin-top: 20px;">
+                    <div class="progress-fill" id="paymentProgress">0%</div>
+                </div>
+
+                <h3 style="margin-top: 25px; margin-bottom: 15px;">Додади ново плаќање</h3>
+                <form id="addPaymentForm">
+                    <input type="hidden" id="paymentInvoiceIndex">
+                    <div class="form-grid">
+                        <div class="form-group">
+                            <label for="paymentAmount">Сума на плаќање (ден) *</label>
+                            <input type="number" id="paymentAmount" placeholder="0.00" step="0.01" required>
+                        </div>
+                        <div class="form-group">
+                            <label for="paymentDate">Датум на плаќање *</label>
+                            <input type="date" id="paymentDate" required>
+                        </div>
+                        <div class="form-group full-width">
+                            <label for="paymentNote">Забелешка за плаќањето</label>
+                            <input type="text" id="paymentNote" placeholder="Опционално">
+                        </div>
+                    </div>
+                    <div style="margin-top: 15px;">
+                        <button type="submit" class="btn btn-success">✓ Додади плаќање</button>
+                    </div>
+                </form>
+
+                <h3 style="margin-top: 30px; margin-bottom: 15px;">Историја на плаќања</h3>
+                <div id="paymentsListContainer" class="payments-list"></div>
+            </div>
+            <div style="margin-top: 20px;">
+                <button class="btn btn-danger" onclick="closePaymentModal()">Затвори</button>
+            </div>
+        </div>
+    </div>
+
+    <!-- Modal за детален извештај -->
+    <div id="reportModal" class="modal">
+        <div class="modal-content">
+            <div class="modal-header">
+                <h2 id="reportTitle">📊 Детален извештај</h2>
+                <span class="close" onclick="closeReportModal()">&times;</span>
+            </div>
+            <div id="reportContent"></div>
+            <div style="margin-top: 20px; display: flex; gap: 10px;">
+                <button class="btn btn-success" onclick="exportReportToCSV()">📥 Експорт</button>
+                <button class="btn btn-primary" onclick="printModal()">🖨️ Принтај</button>
+                <button class="btn btn-danger" onclick="closeReportModal()">Затвори</button>
+            </div>
+        </div>
+    </div>
+
+    <script>
+        
+    // HTML Sanitization function to prevent XSS
+    function sanitizeHTML(str) {
+        const temp = document.createElement('div');
+        temp.textContent = str;
+        return temp.innerHTML;
+    }
+
+    function sanitizeForHTML(str) {
+        if (!str) return '';
+        return String(str)
+            .replace(/&/g, '&amp;')
+            .replace(/</g, '&lt;')
+            .replace(/>/g, '&gt;')
+            .replace(/"/g, '&quot;')
+            .replace(/'/g, '&#039;');
+    }
+
+    let invoices = [];
+        let filteredInvoices = [];
+        let currentReportData = null;
+        let editingPaymentIndex = null;
+        const API_URL = 'https://script.google.com/macros/s/AKfycbz50PHsLMn-rb-l53sRI6hnIoU6a8NF5TIlkTiz8oubMGsqQt1DPOiG--uN65OivGiCIw/exec';
+
+        // Load from cloud on startup - NEVER sync empty data on load!
+        loadFromCloud();
+
+        function formatDate(dateString) {
+            const date = new Date(dateString);
+            const day = String(date.getDate()).padStart(2, '0');
+            const month = String(date.getMonth() + 1).padStart(2, '0');
+            const year = date.getFullYear();
+            return `${day}.${month}.${year}`;
+        }
+
+        function formatCurrency(amount) {
+            return new Intl.NumberFormat('mk-MK', {
+                minimumFractionDigits: 2,
+                maximumFractionDigits: 2
+            }).format(amount);
+        }
+
+        async function saveInvoices() {
+            // КРИТИЧНО: Прво зачувај локално
+            localStorage.setItem('hotelInvoices', JSON.stringify(invoices));
+            console.log(`💾 Зачувано локално: ${invoices.length} фактури`);
+            
+            // КРИТИЧНО: Веднаш синхронизирај со Google Sheets
+            try {
+                console.log(`☁️ Синхронизација со Google Sheets...`);
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'save',
+                        invoices: invoices
+                    })
+                });
+                
+                // Провери дали е успешно
+                if (response.ok) {
+                    console.log(`✅ Синхронизирано: ${invoices.length} фактури`);
+                } else {
+                    console.warn(`⚠️ Sync одговори со status: ${response.status}`);
+                }
+                
+            } catch (error) {
+                console.error('❌ Sync грешка:', error);
+            }
+        }
+
+        function showSyncStatus(type, message) {
+            const statusDiv = document.getElementById('syncStatus');
+            statusDiv.className = `sync-status ${type}`;
+            statusDiv.textContent = message;
+            statusDiv.classList.remove('hidden');
+            
+            // Прикажи toast notification долу десно
+            showToast(type, message);
+            
+            if (type === 'success' || type === 'error') {
+                setTimeout(() => {
+                    statusDiv.classList.add('hidden');
+                }, 5000);
+            }
+        }
+
+        function showToast(type, message) {
+            const toast = document.getElementById('toastNotification');
+            toast.className = `toast-notification ${type} show`;
+            toast.textContent = message;
+            
+            // Автоматски сокриј по 4 секунди
+            setTimeout(() => {
+                toast.classList.remove('show');
+            }, 4000);
+        }
+
+
+        async function loadFromCloud() {
+            try {
+                showSyncStatus('loading', '⏳ Се вчитуваат податоци од Google Sheets...');
+                console.log('🌐 Вчитување од Google Sheets...');
+                
+                const response = await fetch(`${API_URL}?action=getAll&timestamp=${new Date().getTime()}`, {
+                    method: 'GET',
+                    cache: 'no-cache'
+                });
+                
+                const data = await response.json();
+                
+                if (data.status === 'success') {
+                    invoices = data.invoices || [];
+                    console.log(`✅ Вчитани ${invoices.length} фактури од Google Sheets`);
+                    
+                    // Initialize payments array
+                    invoices.forEach(inv => {
+                        if (!inv.payments) {
+                            inv.payments = [];
+                        }
+                    });
+                    
+                    // Save to localStorage as backup
+                    localStorage.setItem('hotelInvoices', JSON.stringify(invoices));
+                    console.log('💾 Backup зачуван во localStorage');
+                    
+                    // Update UI
+                    applyFilters();
+                    
+                    showSyncStatus('success', `✓ Вчитани ${invoices.length} фактури од Google Sheets!`);
+                } else {
+                    throw new Error(data.message || 'Unknown error');
+                }
+            } catch (error) {
+                console.error('❌ Load error:', error);
+                showSyncStatus('error', '✗ Не може да се поврзе со Google Sheets. Користам локални податоци.');
+                
+                // Fallback to localStorage
+                const localData = localStorage.getItem('hotelInvoices');
+                if (localData) {
+                    invoices = JSON.parse(localData);
+                    console.log(`📦 Вчитани ${invoices.length} фактури од localStorage (backup)`);
+                    invoices.forEach(inv => {
+                        if (!inv.payments) {
+                            inv.payments = [];
+                        }
+                    });
+                    applyFilters();
+                }
+            }
+        }
+
+        async function manualSync() {
+            try {
+                showToast('💾 Зачувување...', 'info');
+                console.log(`📤 Праќам ${invoices.length} фактури на Google Sheets...`);
+                
+                const response = await fetch(API_URL, {
+                    method: 'POST',
+                    mode: 'no-cors',
+                    headers: {
+                        'Content-Type': 'application/json',
+                    },
+                    body: JSON.stringify({
+                        action: 'save',
+                        invoices: invoices
+                    })
+                });
+                
+                showToast('✅ Зачувано!', 'success');
+                console.log('✅ Податоци испратени на Google Sheets');
+                
+                // Reload to confirm after 2 seconds
+                // Отстрането повторно вчитување (за брзина)
+                
+            } catch (error) {
+                console.error('Manual sync error:', error);
+                showToast('⚠️ Зачувано локално', 'warning');
+            }
+        }
+
+        function checkForDuplicates() {
+            console.log('🔍 Проверка за дупликати...');
+            
+            const duplicateGroups = {};
+            const seen = new Map();
+            
+            invoices.forEach((invoice, index) => {
+                const key = `${invoice.companyName}|${invoice.invoiceNumber}|${invoice.amount}|${invoice.entryDate}`;
+                
+                if (seen.has(key)) {
+                    // Дупликат пронајден
+                    if (!duplicateGroups[key]) {
+                        duplicateGroups[key] = {
+                            original: seen.get(key),
+                            duplicates: []
+                        };
+                    }
+                    duplicateGroups[key].duplicates.push(index);
+                } else {
+                    seen.set(key, index);
+                }
+            });
+            
+            const duplicateKeys = Object.keys(duplicateGroups);
+            
+            if (duplicateKeys.length === 0) {
+                alert('✅ ОДЛИЧНО!\n\nНема пронајдени дупликати.\n\nСите фактури се уникатни.');
+                console.log('✅ Нема дупликати');
+                return;
+            }
+            
+            // Прикажи детали за дупликатите
+            let message = `⚠️ ПРОНАЈДЕНИ ДУПЛИКАТИ!\n\nВкупно групи со дупликати: ${duplicateKeys.length}\n\n`;
+            
+            duplicateKeys.forEach(key => {
+                const group = duplicateGroups[key];
+                const original = invoices[group.original];
+                const count = group.duplicates.length + 1; // +1 за оригиналот
+                
+                message += `📋 ${original.companyName} - ${original.invoiceNumber}\n`;
+                message += `   Сума: ${formatCurrency(original.amount)} ден\n`;
+                message += `   Датум: ${original.entryDate}\n`;
+                message += `   Појавувања: ${count}x\n\n`;
+                
+                console.log(`🔴 ДУПЛИКАТ: ${original.companyName} - ${original.invoiceNumber} (${count}x)`);
+            });
+            
+            message += '\n⚠️ ВАЖНО: Дупликатите НЕ СЕ автоматски избришани.\n\nПроверкај ги рачно и избриши ги оние што не ти требаат.';
+            
+            alert(message);
+        }
+
+        function calculatePaidAmount(invoice) {
+            if (!invoice.payments || invoice.payments.length === 0) {
+                return 0;
+            }
+            return invoice.payments.reduce((sum, payment) => sum + (parseFloat(payment.amount) || 0), 0);
+        }
+
+        function calculateRemainingAmount(invoice) {
+            const total = parseFloat(invoice.amount || 0);
+            const paid = calculatePaidAmount(invoice);
+            return total - paid;
+        }
+
+        function getPaymentStatus(invoice) {
+            const remaining = calculateRemainingAmount(invoice);
+            const total = parseFloat(invoice.amount || 0);
+            
+            if (remaining <= 0) {
+                return 'paid';
+            } else if (remaining < total) {
+                return 'partial';
+            } else {
+                return 'unpaid';
+            }
+        }
+
+        function updateCompanySummary(companyFilter) {
+            const summaryDiv = document.getElementById('companySummary');
+            
+            if (!companyFilter || companyFilter.trim() === '') {
+                summaryDiv.classList.remove('show');
+                return;
+            }
+
+            // Find all invoices for this company (not just filtered ones)
+            const companyInvoices = invoices.filter(inv => 
+                inv.companyName && inv.companyName.toLowerCase().includes(companyFilter.toLowerCase())
+            );
+
+            if (companyInvoices.length === 0) {
+                summaryDiv.classList.remove('show');
+                return;
+            }
+
+            let totalAmount = 0;
+            let paidAmount = 0;
+            let remainingAmount = 0;
+
+            companyInvoices.forEach(inv => {
+                const invTotal = parseFloat(inv.amount || 0);
+                const invPaid = calculatePaidAmount(inv);
+                totalAmount += invTotal;
+                paidAmount += invPaid;
+                remainingAmount += (invTotal - invPaid);
+            });
+
+            // Get company name from first matching invoice
+            const companyName = companyInvoices[0].companyName;
+
+            document.getElementById('companySummaryName').textContent = companyName;
+            document.getElementById('companyInvoiceCount').textContent = companyInvoices.length;
+            document.getElementById('companyTotalAmount').textContent = formatCurrency(totalAmount) + ' ден';
+            document.getElementById('companyPaidAmount').textContent = formatCurrency(paidAmount) + ' ден';
+            document.getElementById('companyRemainingAmount').textContent = formatCurrency(remainingAmount) + ' ден';
+
+            summaryDiv.classList.add('show');
+        }
+
+        function showHistory(inputId, historyId, searchTerm, searchField) {
+            const historyDiv = document.getElementById(historyId);
+            
+            if (!searchTerm || searchTerm.length < 2) {
+                historyDiv.classList.remove('show');
+                return;
+            }
+
+            const matchingInvoices = invoices.filter(inv => 
+                inv[searchField] && inv[searchField].toLowerCase().includes(searchTerm.toLowerCase())
+            );
+
+            // Don't show dropdown if no matching invoices - just hide it
+            if (matchingInvoices.length === 0) {
+                historyDiv.classList.remove('show');
+                return;
+            }
+
+            const grouped = {};
+            matchingInvoices.forEach(inv => {
+                const key = searchField === 'companyName' ? inv.companyName : inv.bankAccount;
+                if (!grouped[key]) {
+                    grouped[key] = {
+                        invoice: inv,
+                        count: 0,
+                        totalAmount: 0
+                    };
+                }
+                grouped[key].count++;
+                grouped[key].totalAmount += (parseFloat(inv.amount) || 0);
+            });
+
+            let html = '';
+            Object.values(grouped).forEach(group => {
+                const inv = group.invoice;
+                html += `
+                    <div class="history-item" onclick="fillFromHistory('${inv.companyName.replace(/'/g, "\\'")}', '${inv.bankAccount}')">
+                        <div class="history-item-company">
+                            ${inv.companyName}
+                            <span class="history-badge">${group.count} фактури</span>
+                        </div>
+                        <div class="history-item-details">
+                            <span class="history-item-account">${inv.bankAccount}</span> • 
+                            <span class="history-item-amount">Вкупно: ${formatCurrency(group.totalAmount)} ден</span>
+                        </div>
+                    </div>
+                `;
+            });
+
+            historyDiv.innerHTML = html;
+            historyDiv.classList.add('show');
+        }
+
+        function fillFromHistory(companyName, bankAccount) {
+            document.getElementById('companyName').value = companyName;
+            document.getElementById('bankAccount').value = bankAccount;
+            document.getElementById('companyHistory').classList.remove('show');
+            document.getElementById('accountHistory').classList.remove('show');
+            document.getElementById('invoiceNumber').focus();
+        }
+
+        document.getElementById('companyName').addEventListener('input', function(e) {
+            showHistory('companyName', 'companyHistory', e.target.value, 'companyName');
+        });
+
+        document.getElementById('bankAccount').addEventListener('input', function(e) {
+            showHistory('bankAccount', 'accountHistory', e.target.value, 'bankAccount');
+        });
+
+        document.addEventListener('click', function(e) {
+            if (!e.target.closest('.form-group')) {
+                document.getElementById('companyHistory').classList.remove('show');
+                document.getElementById('accountHistory').classList.remove('show');
+            }
+        });
+
+        function applyFilters() {
+            const globalSearch = document.getElementById('globalSearch').value.toLowerCase();
+            const statusFilter = document.getElementById('filterStatus').value;
+            const companyFilter = document.getElementById('filterCompany').value.toLowerCase();
+            const accountFilter = document.getElementById('filterAccount').value.toLowerCase();
+            const invoiceNumberFilter = document.getElementById('filterInvoiceNumber').value.toLowerCase();
+            const dateFrom = document.getElementById('filterDateFrom').value;
+            const dateTo = document.getElementById('filterDateTo').value;
+
+            filteredInvoices = invoices.filter(invoice => {
+                if (globalSearch) {
+                    const searchString = `${invoice.invoiceNumber || ''} ${invoice.companyName || ''} ${invoice.bankAccount || ''} ${invoice.amount || ''} ${invoice.entryDate ? formatDate(invoice.entryDate) : ''} ${invoice.dueDate ? formatDate(invoice.dueDate) : ''} ${invoice.notes || ''}`.toLowerCase();
+                    if (!searchString.includes(globalSearch)) return false;
+                }
+
+                if (statusFilter) {
+                    const status = getPaymentStatus(invoice);
+                    if (statusFilter !== status) return false;
+                }
+
+                if (companyFilter && (!invoice.companyName || !invoice.companyName.toLowerCase().includes(companyFilter))) {
+                    return false;
+                }
+
+                if (accountFilter && (!invoice.bankAccount || !invoice.bankAccount.toLowerCase().includes(accountFilter))) {
+                    return false;
+                }
+
+                if (invoiceNumberFilter && (!invoice.invoiceNumber || !invoice.invoiceNumber.toLowerCase().includes(invoiceNumberFilter))) {
+                    return false;
+                }
+
+                if (dateFrom && invoice.entryDate < dateFrom) return false;
+                if (dateTo && invoice.entryDate > dateTo) return false;
+
+                return true;
+            });
+
+            // Update company summary if company filter is active
+            updateCompanySummary(companyFilter);
+
+            renderInvoices();
+        }
+
+        function clearFilters() {
+            document.getElementById('globalSearch').value = '';
+            document.getElementById('filterStatus').value = '';
+            document.getElementById('filterCompany').value = '';
+            document.getElementById('filterAccount').value = '';
+            document.getElementById('filterInvoiceNumber').value = '';
+            document.getElementById('filterDateFrom').value = '';
+            document.getElementById('filterDateTo').value = '';
+            
+            document.querySelectorAll('.summary-card').forEach(card => {
+                card.classList.remove('active');
+            });
+            
+            applyFilters();
+        }
+
+        function updateSummary() {
+            const total = invoices.length;
+            const displayed = filteredInvoices.length;
+            
+            let totalAmount = 0;
+            let paidAmount = 0;
+            let unpaidAmount = 0;
+
+            filteredInvoices.forEach(inv => {
+                const invTotal = parseFloat(inv.amount || 0);
+                const invPaid = calculatePaidAmount(inv);
+                const invRemaining = invTotal - invPaid;
+
+                totalAmount += invTotal;
+                paidAmount += invPaid;
+                unpaidAmount += invRemaining;
+            });
+
+            document.getElementById('totalInvoices').textContent = total;
+            document.getElementById('displayedInvoices').textContent = displayed;
+            document.getElementById('totalAmount').textContent = formatCurrency(totalAmount) + ' ден';
+            document.getElementById('paidAmount').textContent = formatCurrency(paidAmount) + ' ден';
+            document.getElementById('unpaidAmount').textContent = formatCurrency(unpaidAmount) + ' ден';
+        }
+
+        function renderInvoices() {
+            const tableSection = document.querySelector('.table-section');
+
+            if (filteredInvoices.length === 0) {
+                tableSection.innerHTML = `
+                    <h2 style="margin-bottom: 15px;">📋 Листа на фактури</h2>
+                    <div style="text-align: center; padding: 50px; color: #999; background: #f8f9fa; border-radius: 10px;">
+                        <p style="font-size: 1.2em;">Нема фактури за прикажување</p>
+                    </div>
+                `;
+                updateSummary();
+                return;
+            }
+
+            // Групирај фактури по година
+            const invoicesByYear = {};
+            const sortedInvoices = [...filteredInvoices].sort((a, b) => {
+                if (!a.entryDate) return 1;
+                if (!b.entryDate) return -1;
+                return new Date(b.entryDate) - new Date(a.entryDate);
+            });
+
+            sortedInvoices.forEach(invoice => {
+                if (invoice.entryDate) {
+                    const year = new Date(invoice.entryDate).getFullYear();
+                    if (!invoicesByYear[year]) {
+                        invoicesByYear[year] = [];
+                    }
+                    invoicesByYear[year].push(invoice);
+                }
+            });
+
+            // Сортирај години (најнова прва)
+            const years = Object.keys(invoicesByYear).sort((a, b) => b - a);
+
+            let html = '<h2 style="margin-bottom: 15px;">📋 Листа на фактури</h2>';
+
+            years.forEach(year => {
+                const yearInvoices = invoicesByYear[year];
+                const yearTotal = yearInvoices.reduce((sum, inv) => sum + parseFloat(inv.amount || 0), 0);
+                const yearPaid = yearInvoices.reduce((sum, inv) => sum + calculatePaidAmount(inv), 0);
+
+                html += `
+                    <div class="year-accordion" id="year-${year}">
+                        <div class="year-header" onclick="toggleYear(${year})">
+                            <div class="year-header-left">
+                                <span class="year-title">📅 ${year} година</span>
+                                <div class="year-stats">
+                                    <span class="year-stat">📊 ${yearInvoices.length} фактури</span>
+                                    <span class="year-stat">💰 ${formatCurrency(yearTotal)}</span>
+                                    <span class="year-stat" style="color: #d4edda;">✓ ${formatCurrency(yearPaid)}</span>
+                                </div>
+                            </div>
+                            <span class="year-toggle">▼</span>
+                        </div>
+                        <div class="year-content">
+                            <table id="invoiceTable">
+                                <thead>
+                                    <tr>
+                                        <th>Бр.</th>
+                                        <th>Фирма</th>
+                                        <th>Број фактура</th>
+                                        <th>Жиро сметка</th>
+                                        <th>Вкупна сума</th>
+                                        <th>Платено</th>
+                                        <th>Остаток</th>
+                                        <th>Датум</th>
+                                        <th>Валута</th>
+                                        <th>Статус</th>
+                                        <th class="no-print">Акции</th>
+                                    </tr>
+                                </thead>
+                                <tbody>
+                `;
+
+                yearInvoices.forEach((invoice, displayIndex) => {
+                    const actualIndex = invoices.indexOf(invoice);
+                    const paidAmount = calculatePaidAmount(invoice);
+                    const remainingAmount = calculateRemainingAmount(invoice);
+                    const status = getPaymentStatus(invoice);
+
+                    let statusText = '';
+                    let statusClass = '';
+
+                    if (status === 'paid') {
+                        statusText = '✓ Платена';
+                        statusClass = 'status-paid';
+                    } else if (status === 'partial') {
+                        statusText = '⏳ Делумно';
+                        statusClass = 'status-partial';
+                    } else {
+                        statusText = '✗ Неплатена';
+                        statusClass = 'status-unpaid';
+                    }
+
+                    html += `
+                        <tr>
+                            <td>${displayIndex + 1}</td>
+                            <td>${invoice.companyName || ''}</td>
+                            <td><strong>${invoice.invoiceNumber || ''}</strong></td>
+                            <td>${invoice.bankAccount || ''}</td>
+                            <td><strong>${formatCurrency(invoice.amount || 0)}</strong></td>
+                            <td style="color: #27ae60;">${formatCurrency(paidAmount)}</td>
+                            <td style="color: #e74c3c;"><strong>${formatCurrency(remainingAmount)}</strong></td>
+                            <td>${invoice.entryDate ? formatDate(invoice.entryDate) : ''}</td>
+                            <td>${invoice.dueDate ? formatDate(invoice.dueDate) : ''}</td>
+                            <td class="${statusClass}">${statusText}</td>
+                            <td class="actions no-print">
+                                <button class="btn btn-info btn-table" onclick="openPaymentModal(${actualIndex})">💰 Плати</button>
+                                <button class="btn btn-warning btn-table" onclick="openEditModal(${actualIndex})">✏️ Измени</button>
+                                <button class="btn btn-danger btn-table" onclick="deleteInvoice(${actualIndex})">🗑️ Избриши</button>
+                            </td>
+                        </tr>
+                    `;
+                });
+
+                html += `
+                                </tbody>
+                            </table>
+                        </div>
+                    </div>
+                `;
+            });
+
+            tableSection.innerHTML = html;
+            updateSummary();
+        }
+
+        // Функција за toggle на години
+        function toggleYear(year) {
+            const accordion = document.getElementById('year-' + year);
+            if (accordion) {
+                accordion.classList.toggle('collapsed');
+            }
+        }
+
+        function openPaymentModal(index) {
+            const invoice = invoices[index];
+            const paidAmount = calculatePaidAmount(invoice);
+            const remainingAmount = calculateRemainingAmount(invoice);
+            const totalAmount = parseFloat(invoice.amount || 0);
+            const percentage = totalAmount > 0 ? (paidAmount / totalAmount * 100).toFixed(1) : 0;
+
+            document.getElementById('paymentInvoiceIndex').value = index;
+            document.getElementById('paymentInvoiceNumber').textContent = invoice.invoiceNumber || '';
+            document.getElementById('paymentCompanyName').textContent = invoice.companyName || '';
+            document.getElementById('paymentTotalAmount').textContent = formatCurrency(totalAmount) + ' ден';
+            document.getElementById('paymentPaidAmount').textContent = formatCurrency(paidAmount) + ' ден';
+            document.getElementById('paymentRemainingAmount').textContent = formatCurrency(remainingAmount) + ' ден';
+            
+            const progressBar = document.getElementById('paymentProgress');
+            progressBar.style.width = percentage + '%';
+            progressBar.textContent = percentage + '%';
+
+            document.getElementById('paymentAmount').value = '';
+            document.getElementById('paymentNote').value = '';
+            document.getElementById('paymentDate').value = new Date().toISOString().split('T')[0];
+
+            editingPaymentIndex = null;
+            renderPaymentsList(invoice.payments || []);
+
+            document.getElementById('paymentModal').style.display = 'block';
+        }
+
+        function renderPaymentsList(payments) {
+            const container = document.getElementById('paymentsListContainer');
+            
+            if (!payments || payments.length === 0) {
+                container.innerHTML = '<p style="text-align: center; color: #999; padding: 20px;">Сè уште нема забележани плаќања</p>';
+                return;
+            }
+
+            let html = '';
+            payments.forEach((payment, idx) => {
+                html += `
+                    <div class="payment-item" id="payment-${idx}">
+                        <div class="payment-item-info" id="payment-info-${idx}">
+                            <div class="payment-item-date">📅 ${formatDate(payment.date)}</div>
+                            <div class="payment-item-amount">${formatCurrency(payment.amount)} ден</div>
+                            ${payment.note ? `<div style="color: #666; font-size: 0.9em; margin-top: 5px;">${payment.note}</div>` : ''}
+                        </div>
+                        <div class="payment-edit-form" id="payment-edit-${idx}">
+                            <div class="form-group">
+                                <label>Сума (ден)</label>
+                                <input type="number" id="edit-amount-${idx}" value="${payment.amount}" step="0.01" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Датум</label>
+                                <input type="date" id="edit-date-${idx}" value="${payment.date}" required>
+                            </div>
+                            <div class="form-group">
+                                <label>Забелешка</label>
+                                <input type="text" id="edit-note-${idx}" value="${payment.note || ''}" placeholder="Опционално">
+                            </div>
+                            <div style="display: flex; gap: 5px;">
+                                <button class="btn btn-success btn-small" onclick="savePaymentEdit(${idx})">✓ Зачувај</button>
+                                <button class="btn btn-danger btn-small" onclick="cancelPaymentEdit(${idx})">✗ Откажи</button>
+                            </div>
+                        </div>
+                        <div style="display: flex; gap: 5px; flex-direction: column;">
+                            <button class="btn btn-warning btn-small" id="edit-btn-${idx}" onclick="startEditPayment(${idx})">✏️</button>
+                            <button class="btn btn-danger btn-small" onclick="deletePayment(${idx})">🗑️</button>
+                        </div>
+                    </div>
+                `;
+            });
+
+            container.innerHTML = html;
+        }
+
+        function startEditPayment(paymentIndex) {
+            if (editingPaymentIndex !== null && editingPaymentIndex !== paymentIndex) {
+                cancelPaymentEdit(editingPaymentIndex);
+            }
+
+            editingPaymentIndex = paymentIndex;
+            
+            const paymentItem = document.getElementById(`payment-${paymentIndex}`);
+            const infoDiv = document.getElementById(`payment-info-${paymentIndex}`);
+            const editForm = document.getElementById(`payment-edit-${paymentIndex}`);
+            const editBtn = document.getElementById(`edit-btn-${paymentIndex}`);
+
+            paymentItem.classList.add('editing');
+            infoDiv.style.display = 'none';
+            editForm.classList.add('active');
+            editBtn.style.display = 'none';
+        }
+
+        function cancelPaymentEdit(paymentIndex) {
+            const paymentItem = document.getElementById(`payment-${paymentIndex}`);
+            const infoDiv = document.getElementById(`payment-info-${paymentIndex}`);
+            const editForm = document.getElementById(`payment-edit-${paymentIndex}`);
+            const editBtn = document.getElementById(`edit-btn-${paymentIndex}`);
+
+            if (paymentItem && infoDiv && editForm && editBtn) {
+                paymentItem.classList.remove('editing');
+                infoDiv.style.display = 'block';
+                editForm.classList.remove('active');
+                editBtn.style.display = 'block';
+            }
+
+            editingPaymentIndex = null;
+        }
+
+        async function savePaymentEdit(paymentIndex) {
+            const invoiceIndex = parseInt(document.getElementById('paymentInvoiceIndex').value);
+            const invoice = invoices[invoiceIndex];
+            
+            const newAmount = parseFloat(document.getElementById(`edit-amount-${paymentIndex}`).value);
+            const newDate = document.getElementById(`edit-date-${paymentIndex}`).value;
+            const newNote = document.getElementById(`edit-note-${paymentIndex}`).value;
+
+            if (newAmount <= 0) {
+                alert('Сумата мора да биде поголема од 0!');
+                return;
+            }
+
+            const currentPaymentAmount = invoice.payments[paymentIndex].amount;
+            const totalPaid = calculatePaidAmount(invoice) - currentPaymentAmount;
+            const totalAmount = parseFloat(invoice.amount || 0);
+            const available = totalAmount - totalPaid;
+
+            if (newAmount > available) {
+                alert(`Сумата (${formatCurrency(newAmount)} ден) е поголема од достапниот остаток (${formatCurrency(available)} ден)!`);
+                return;
+            }
+
+            invoice.payments[paymentIndex] = {
+                amount: newAmount,
+                date: newDate,
+                note: newNote
+            };
+
+            await saveInvoices();
+            openPaymentModal(invoiceIndex);
+            applyFilters();
+        }
+
+        async function deletePayment(paymentIndex) {
+            if (!confirm('Дали сте сигурни дека сакате да го избришете ова плаќање?')) {
+                return;
+            }
+
+            const invoiceIndex = parseInt(document.getElementById('paymentInvoiceIndex').value);
+            invoices[invoiceIndex].payments.splice(paymentIndex, 1);
+            await saveInvoices();
+            
+            openPaymentModal(invoiceIndex);
+            applyFilters();
+        }
+
+        document.getElementById('addPaymentForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const invoiceIndex = parseInt(document.getElementById('paymentInvoiceIndex').value);
+            const invoice = invoices[invoiceIndex];
+            const paymentAmount = (parseFloat(document.getElementById('paymentAmount').value) || 0);
+            const remainingAmount = calculateRemainingAmount(invoice);
+
+            if (paymentAmount > remainingAmount) {
+                alert(`Сумата на плаќањето (${formatCurrency(paymentAmount)} ден) е поголема од остатокот (${formatCurrency(remainingAmount)} ден)!`);
+                return;
+            }
+
+            if (paymentAmount <= 0) {
+                alert('Сумата на плаќањето мора да биде поголема од 0!');
+                return;
+            }
+
+            const payment = {
+                amount: paymentAmount,
+                date: document.getElementById('paymentDate').value,
+                note: document.getElementById('paymentNote').value
+            };
+
+            if (!invoice.payments) {
+                invoice.payments = [];
+            }
+
+            invoice.payments.push(payment);
+            await saveInvoices();
+            
+            openPaymentModal(invoiceIndex);
+            applyFilters();
+        });
+
+        function closePaymentModal() {
+            document.getElementById('paymentModal').style.display = 'none';
+            editingPaymentIndex = null;
+        }
+
+        function showAllInvoices() {
+            clearFilters();
+        }
+
+        function showDetailReport(type) {
+            document.querySelectorAll('.summary-card').forEach(card => {
+                card.classList.remove('active');
+            });
+
+            let title = '';
+            let dataToShow = [];
+            
+            if (type === 'paid') {
+                title = '✓ Платени фактури';
+                dataToShow = filteredInvoices.filter(inv => getPaymentStatus(inv) === 'paid');
+                document.getElementById('cardPaid').classList.add('active');
+            } else if (type === 'unpaid') {
+                title = '✗ Неплатени фактури';
+                dataToShow = filteredInvoices.filter(inv => getPaymentStatus(inv) === 'unpaid');
+                document.getElementById('cardUnpaid').classList.add('active');
+            } else if (type === 'total') {
+                title = '💰 Вкупна вредност - Сите фактури';
+                dataToShow = filteredInvoices;
+                document.getElementById('cardTotalAmount').classList.add('active');
+            } else if (type === 'displayed') {
+                title = '📋 Прикажани фактури';
+                dataToShow = filteredInvoices;
+                document.getElementById('cardDisplayed').classList.add('active');
+            }
+
+            currentReportData = dataToShow;
+            
+            let totalAmount = 0;
+            let paidAmount = 0;
+            let unpaidAmount = 0;
+
+            dataToShow.forEach(inv => {
+                const invTotal = parseFloat(inv.amount || 0);
+                const invPaid = calculatePaidAmount(inv);
+                totalAmount += invTotal;
+                paidAmount += invPaid;
+                unpaidAmount += (invTotal - invPaid);
+            });
+
+            let html = `
+                <div class="detail-table">
+                    <div class="detail-row">
+                        <span class="detail-label">Број на фактури:</span>
+                        <span class="detail-value">${dataToShow.length}</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Вкупна сума:</span>
+                        <span class="detail-value">${formatCurrency(totalAmount)} ден</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Платено:</span>
+                        <span class="detail-value" style="color: #27ae60;">${formatCurrency(paidAmount)} ден</span>
+                    </div>
+                    <div class="detail-row">
+                        <span class="detail-label">Остаток:</span>
+                        <span class="detail-value" style="color: #e74c3c;">${formatCurrency(unpaidAmount)} ден</span>
+                    </div>
+                </div>
+                <h3 style="margin-top: 25px; margin-bottom: 15px;">Листа на фактури:</h3>
+                <table style="width: 100%; border-collapse: collapse;">
+                    <thead>
+                        <tr style="background: #667eea; color: white;">
+                            <th style="padding: 10px; text-align: left;">#</th>
+                            <th style="padding: 10px; text-align: left;">Фирма</th>
+                            <th style="padding: 10px; text-align: left;">Број</th>
+                            <th style="padding: 10px; text-align: left;">Вкупно</th>
+                            <th style="padding: 10px; text-align: left;">Платено</th>
+                            <th style="padding: 10px; text-align: left;">Остаток</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+            `;
+
+            dataToShow.forEach((inv, idx) => {
+                const invPaid = calculatePaidAmount(inv);
+                const invRemaining = parseFloat(inv.amount || 0) - invPaid;
+                html += `
+                    <tr style="border-bottom: 1px solid #ddd;">
+                        <td style="padding: 10px;">${idx + 1}</td>
+                        <td style="padding: 10px;">${inv.companyName || ''}</td>
+                        <td style="padding: 10px;"><strong>${inv.invoiceNumber || ''}</strong></td>
+                        <td style="padding: 10px;">${formatCurrency(inv.amount || 0)} ден</td>
+                        <td style="padding: 10px; color: #27ae60;">${formatCurrency(invPaid)} ден</td>
+                        <td style="padding: 10px; color: #e74c3c;"><strong>${formatCurrency(invRemaining)} ден</strong></td>
+                    </tr>
+                `;
+            });
+
+            html += '</tbody></table>';
+
+            document.getElementById('reportTitle').textContent = title;
+            document.getElementById('reportContent').innerHTML = html;
+            document.getElementById('reportModal').style.display = 'block';
+        }
+
+        function generateMonthlyReport() {
+            const monthlyData = {};
+            
+            filteredInvoices.forEach(inv => {
+                if (inv.entryDate) {
+                    const date = new Date(inv.entryDate);
+                    const monthKey = `${date.getFullYear()}-${String(date.getMonth() + 1).padStart(2, '0')}`;
+                    
+                    if (!monthlyData[monthKey]) {
+                        monthlyData[monthKey] = {
+                            month: monthKey,
+                            invoices: [],
+                            total: 0,
+                            paid: 0,
+                            unpaid: 0
+                        };
+                    }
+                    
+                    const invTotal = parseFloat(inv.amount || 0);
+                    const invPaid = calculatePaidAmount(inv);
+                    
+                    monthlyData[monthKey].invoices.push(inv);
+                    monthlyData[monthKey].total += invTotal;
+                    monthlyData[monthKey].paid += invPaid;
+                    monthlyData[monthKey].unpaid += (invTotal - invPaid);
+                }
+            });
+
+            const sortedMonths = Object.keys(monthlyData).sort().reverse();
+            
+            let html = '<h3 style="margin-bottom: 20px;">📅 Месечен извештај</h3>';
+            
+            sortedMonths.forEach(monthKey => {
+                const data = monthlyData[monthKey];
+                const [year, month] = monthKey.split('-');
+                const monthNames = ['Јануари', 'Февруари', 'Март', 'Април', 'Мај', 'Јуни', 
+                                   'Јули', 'Август', 'Септември', 'Октомври', 'Ноември', 'Декември'];
+                const monthName = monthNames[parseInt(month) - 1];
+                
+                html += `
+                    <div style="background: #f8f9fa; padding: 20px; border-radius: 10px; margin-bottom: 20px;">
+                        <h4 style="color: #667eea; margin-bottom: 15px;">${monthName} ${year}</h4>
+                        <div class="detail-table">
+                            <div class="detail-row">
+                                <span class="detail-label">Број на фактури:</span>
+                                <span class="detail-value">${data.invoices.length}</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Вкупна вредност:</span>
+                                <span class="detail-value">${formatCurrency(data.total)} ден</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Платени:</span>
+                                <span class="detail-value" style="color: #27ae60;">${formatCurrency(data.paid)} ден</span>
+                            </div>
+                            <div class="detail-row">
+                                <span class="detail-label">Неплатени:</span>
+                                <span class="detail-value" style="color: #e74c3c;">${formatCurrency(data.unpaid)} ден</span>
+                            </div>
+                        </div>
+                    </div>
+                `;
+            });
+
+            currentReportData = filteredInvoices;
+            document.getElementById('reportTitle').textContent = '📅 Месечен извештај';
+            document.getElementById('reportContent').innerHTML = html;
+            document.getElementById('reportModal').style.display = 'block';
+        }
+
+        function exportToCSV() {
+            let csv = 'Фирма,Број на фактура,Жиро сметка,Вкупна сума,Платено,Остаток,Датум фактура,Валута,Статус,Забелешка\n';
+            
+            filteredInvoices.forEach(inv => {
+                const paidAmount = calculatePaidAmount(inv);
+                const remainingAmount = calculateRemainingAmount(inv);
+                const status = getPaymentStatus(inv);
+                let statusText = status === 'paid' ? 'Платена' : (status === 'partial' ? 'Делумно платена' : 'Неплатена');
+                
+                csv += `"${inv.companyName || ''}","${inv.invoiceNumber || ''}","${inv.bankAccount || ''}","${inv.amount || 0}","${paidAmount}","${remainingAmount}","${inv.entryDate ? formatDate(inv.entryDate) : ''}","${inv.dueDate ? formatDate(inv.dueDate) : ''}","${statusText}","${inv.notes || ''}"\n`;
+            });
+
+            downloadCSV(csv, 'fakturi_hotel_de_koka.csv');
+        }
+
+
+
+        function importFromCSV(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const text = e.target.result;
+                    const lines = text.split('\n');
+                    
+                    if (lines.length < 2) {
+                        alert('CSV фајлот е празен или невалиден!');
+                        return;
+                    }
+                    
+                    // Parse header to find column indices
+                    const header = lines[0].replace(/\r/g, '').split(',').map(h => h.trim().replace(/"/g, ''));
+                    
+                    // Expected headers (flexible - can be in any order)
+                    const columnMap = {
+                        companyName: -1,
+                        invoiceNumber: -1,
+                        bankAccount: -1,
+                        amount: -1,
+                        entryDate: -1,
+                        dueDate: -1,
+                        notes: -1
+                    };
+                    
+                    // Map columns (support both English and Macedonian headers)
+                    header.forEach((col, index) => {
+                        const colLower = col.toLowerCase();
+                        if (colLower.includes('фирма') || colLower.includes('company')) {
+                            columnMap.companyName = index;
+                        } else if (colLower.includes('број') && colLower.includes('факт') || colLower.includes('invoice') && colLower.includes('number')) {
+                            columnMap.invoiceNumber = index;
+                        } else if (colLower.includes('жиро') || colLower.includes('сметка') || colLower.includes('account')) {
+                            columnMap.bankAccount = index;
+                        } else if (colLower.includes('сума') || colLower.includes('вредност') || colLower.includes('amount') || colLower.includes('вкупна')) {
+                            columnMap.amount = index;
+                        } else if (colLower.includes('датум') && colLower.includes('факт') || colLower.includes('entry') || colLower.includes('date') && !colLower.includes('валута')) {
+                            columnMap.entryDate = index;
+                        } else if (colLower.includes('валута') || colLower.includes('due')) {
+                            columnMap.dueDate = index;
+                        } else if (colLower.includes('забелешка') || colLower.includes('notes') || colLower.includes('забелешки')) {
+                            columnMap.notes = index;
+                        }
+                    });
+                    
+                    // Check if required columns are found
+                    if (columnMap.companyName === -1 || columnMap.invoiceNumber === -1 || columnMap.amount === -1) {
+                        alert('CSV фајлот не ги содржи задолжителните колони (Фирма, Број на фактура, Сума)!');
+                        return;
+                    }
+                    
+                    // Parse data rows
+                    const importedInvoices = [];
+                    for (let i = 1; i < lines.length; i++) {
+                        const line = lines[i].replace(/\r/g, '').trim();
+                        if (!line) continue;
+                        
+                        // Parse CSV line (handle quoted fields)
+                        const values = [];
+                        let currentValue = '';
+                        let insideQuotes = false;
+                        
+                        for (let char of line) {
+                            if (char === '"') {
+                                insideQuotes = !insideQuotes;
+                            } else if (char === ',' && !insideQuotes) {
+                                values.push(currentValue.trim().replace(/^"|"$/g, ''));
+                                currentValue = '';
+                            } else {
+                                currentValue += char;
+                            }
+                        }
+                        values.push(currentValue.trim().replace(/^"|"$/g, ''));
+                        
+                        // Skip if not enough values
+                        if (values.length < 3) continue;
+                        
+                        // Parse date from DD.MM.YYYY or DD/MM/YYYY to YYYY-MM-DD
+                        function parseDate(dateStr) {
+                            if (!dateStr) return '';
+                            // If already in YYYY-MM-DD format
+                            if (/^\d{4}-\d{2}-\d{2}$/.test(dateStr)) return dateStr;
+                            // If in DD.MM.YYYY or DD/MM/YYYY format
+                            const match = dateStr.match(/(\d{1,2})[\.\/](\d{1,2})[\.\/](\d{4})/);
+                            if (match) {
+                                const day = match[1].padStart(2, '0');
+                                const month = match[2].padStart(2, '0');
+                                const year = match[3];
+                                return `${year}-${month}-${day}`;
+                            }
+                            return '';
+                        }
+                        
+                        const invoice = {
+                            companyName: values[columnMap.companyName] || '',
+                            invoiceNumber: values[columnMap.invoiceNumber] || '',
+                            bankAccount: columnMap.bankAccount !== -1 ? values[columnMap.bankAccount] || '' : '',
+                            amount: parseFloat(values[columnMap.amount]?.replace(/[^0-9.-]/g, '') || 0),
+                            entryDate: columnMap.entryDate !== -1 ? parseDate(values[columnMap.entryDate]) : '',
+                            dueDate: columnMap.dueDate !== -1 ? parseDate(values[columnMap.dueDate]) : '',
+                            notes: columnMap.notes !== -1 ? values[columnMap.notes] || '' : '',
+                            payments: []
+                        };
+                        
+                        // Validate required fields
+                        if (invoice.companyName && invoice.invoiceNumber && invoice.amount > 0) {
+                            importedInvoices.push(invoice);
+                        }
+                    }
+                    
+                    if (importedInvoices.length === 0) {
+                        alert('Не се пронајдени валидни фактури во CSV фајлот!');
+                        return;
+                    }
+                    
+                    // КРИТИЧНО: Провери за дупликати пред импорт
+                    if (invoices.length > 0) {
+                        let duplicateCount = 0;
+                        const existingKeys = new Set();
+                        
+                        invoices.forEach(inv => {
+                            const key = `${inv.companyName}|${inv.invoiceNumber}|${inv.amount}|${inv.entryDate}`;
+                            existingKeys.add(key);
+                        });
+                        
+                        importedInvoices.forEach(inv => {
+                            const key = `${inv.companyName}|${inv.invoiceNumber}|${inv.amount}|${inv.entryDate}`;
+                            if (existingKeys.has(key)) {
+                                duplicateCount++;
+                            }
+                        });
+                        
+                        if (duplicateCount > 0) {
+                            if (!confirm(`⚠️ ВНИМАНИЕ!\n\n${duplicateCount} од ${importedInvoices.length} фактури се ДУПЛИКАТИ на постоечки фактури!\n\nДали сакаш да продолжиш со импортот?\n\n(Дупликатите ќе бидат импортирани, можеш да ги провериш подоцна со "🔍 Провери дупликати")`)) {
+                                showSyncStatus('error', '✗ Импортот е откажан.');
+                                return;
+                            }
+                        }
+                    }
+                    
+                    // Ask user what to do
+                    const action = confirm(
+                        `Пронајдени се ${importedInvoices.length} фактури.\n\n` +
+                        `Кликнете OK за да ги ДОДАДЕТЕ кон постоечките фактури.\n` +
+                        `Кликнете Cancel за да ги ЗАМЕНИТЕ сите постоечки фактури.`
+                    );
+                    
+                    if (action) {
+                        // Add to existing
+                        invoices = [...invoices, ...importedInvoices];
+                        showSyncStatus('success', `✓ Додадени се ${importedInvoices.length} нови фактури од CSV!`);
+                    } else {
+                        // Replace all
+                        if (confirm('Дали сте СИГУРНИ дека сакате да ги избришете СИТЕ постоечки фактури и да ги замените со импортираните од CSV?')) {
+                            invoices = importedInvoices;
+                            showSyncStatus('success', `✓ Фактурите се заменети! Вчитани ${importedInvoices.length} фактури од CSV.`);
+                        } else {
+                            showSyncStatus('error', '✗ Импортот е откажан.');
+                            return;
+                        }
+                    }
+                    
+                    // Save and update
+                    await saveInvoices();
+                    applyFilters();
+                    
+                } catch (error) {
+                    console.error('CSV Import error:', error);
+                    alert('Грешка при читање на CSV фајлот! Проверете дали фајлот е валиден.');
+                }
+            };
+            
+            reader.readAsText(file, 'UTF-8');
+            event.target.value = '';
+        }
+
+
+
+        function importFromExcel(event) {
+            const file = event.target.files[0];
+            if (!file) return;
+
+            const reader = new FileReader();
+            reader.onload = async function(e) {
+                try {
+                    const data = new Uint8Array(e.target.result);
+                    const workbook = XLSX.read(data, { type: 'array' });
+                    
+                    let allImportedInvoices = [];
+                    let processedSheets = 0;
+                    
+                    workbook.SheetNames.forEach(sheetName => {
+                        try {
+                            const worksheet = workbook.Sheets[sheetName];
+                            const jsonData = XLSX.utils.sheet_to_json(worksheet, { header: 1 });
+                            
+                            if (jsonData.length < 2) return;
+                            
+                            function parseExcelDate(value) {
+                                if (!value) return '';
+                                if (typeof value === 'string') {
+                                    const match = value.match(/(\d{1,2})[\.\\/](\d{1,2})[\.\\/](\d{4})/);
+                                    if (match) {
+                                        return match[3] + '-' + match[2].padStart(2,'0') + '-' + match[1].padStart(2,'0');
+                                    }
+                                    if (/^\d{4}-\d{2}-\d{2}$/.test(value)) return value;
+                                }
+                                if (typeof value === 'number') {
+                                    const date = XLSX.SSF.parse_date_code(value);
+                                    if (date) {
+                                        return date.y + '-' + String(date.m).padStart(2,'0') + '-' + String(date.d).padStart(2,'0');
+                                    }
+                                }
+                                return '';
+                            }
+                            
+                            for (let i = 1; i < jsonData.length; i++) {
+                                const row = jsonData[i];
+                                if (!row || row.length === 0) continue;
+                                
+                                const companyName = (row[0] || '').toString().trim();
+                                const invoiceNumber = (row[1] || '').toString().trim();
+                                
+                                if (!companyName || !invoiceNumber) continue;
+                                
+                                const totalAmount = parseFloat(String(row[2] || '0').replace(/[^0-9.-]/g, '')) || 0;
+                                const paidAmount = parseFloat(String(row[3] || '0').replace(/[^0-9.-]/g, '')) || 0;
+                                
+                                if (totalAmount <= 0) continue;
+                                
+                                const invoice = {
+                                    companyName: companyName,
+                                    invoiceNumber: invoiceNumber,
+                                    bankAccount: (row[5] || '').toString().trim(),
+                                    amount: totalAmount,
+                                    entryDate: parseExcelDate(row[6]),
+                                    dueDate: parseExcelDate(row[7]),
+                                    notes: 'Импортирано од ' + sheetName,
+                                    payments: []
+                                };
+                                
+                                if (paidAmount > 0) {
+                                    invoice.payments.push({
+                                        amount: paidAmount,
+                                        date: invoice.entryDate || new Date().toISOString().split('T')[0],
+                                        note: 'Импортирано плаќање од ' + sheetName
+                                    });
+                                }
+                                
+                                allImportedInvoices.push(invoice);
+                            }
+                            
+                            processedSheets++;
+                        } catch (sheetError) {
+                            console.error('Error in sheet ' + sheetName + ':', sheetError);
+                        }
+                    });
+                    
+                    if (allImportedInvoices.length === 0) {
+                        alert('Не се пронајдени валидни фактури!');
+                        return;
+                    }
+                    
+                    const action = confirm(
+                        'Пронајдени се ' + allImportedInvoices.length + ' фактури од ' + processedSheets + ' месеци.\n\n' +
+                        'OK = Додади кон постоечките\n' +
+                        'Cancel = Замени ги сите постоечки'
+                    );
+                    
+                    if (action) {
+                        invoices = invoices.concat(allImportedInvoices);
+                        showSyncStatus('success', '✓ Додадени ' + allImportedInvoices.length + ' фактури!');
+                    } else {
+                        if (confirm('Сигурни сте дека сакате да избришете СЕ?')) {
+                            invoices = allImportedInvoices;
+                            showSyncStatus('success', '✓ Заменети ' + allImportedInvoices.length + ' фактури!');
+                        } else {
+                            showSyncStatus('error', '✗ Откажано');
+                            return;
+                        }
+                    }
+                    
+                    await saveInvoices();
+                    applyFilters();
+                    
+                } catch (error) {
+                    console.error('Excel Import error:', error);
+                    alert('Грешка: ' + error.message);
+                }
+            };
+            
+            reader.readAsArrayBuffer(file);
+            event.target.value = '';
+        }
+
+        function exportReportToCSV() {
+            if (!currentReportData) return;
+            
+            let csv = 'Фирма,Број на фактура,Жиро сметка,Вкупна сума,Платено,Остаток,Датум фактура,Валута,Статус,Забелешка\n';
+            
+            currentReportData.forEach(inv => {
+                const paidAmount = calculatePaidAmount(inv);
+                const remainingAmount = calculateRemainingAmount(inv);
+                const status = getPaymentStatus(inv);
+                let statusText = status === 'paid' ? 'Платена' : (status === 'partial' ? 'Делумно платена' : 'Неплатена');
+                
+                csv += `"${inv.companyName || ''}","${inv.invoiceNumber || ''}","${inv.bankAccount || ''}","${inv.amount || 0}","${paidAmount}","${remainingAmount}","${inv.entryDate ? formatDate(inv.entryDate) : ''}","${inv.dueDate ? formatDate(inv.dueDate) : ''}","${statusText}","${inv.notes || ''}"\n`;
+            });
+
+            downloadCSV(csv, 'izvestaj_hotel_de_koka.csv');
+        }
+
+        function downloadCSV(csv, filename) {
+            const blob = new Blob(['\ufeff' + csv], { type: 'text/csv;charset=utf-8;' });
+            const link = document.createElement('a');
+            const url = URL.createObjectURL(blob);
+            link.setAttribute('href', url);
+            link.setAttribute('download', filename);
+            link.style.visibility = 'hidden';
+            document.body.appendChild(link);
+            link.click();
+            document.body.removeChild(link);
+        }
+
+        function printReport() {
+            window.print();
+        }
+
+        function printModal() {
+            const printContent = document.getElementById('reportContent').innerHTML;
+            const printWindow = window.open('', '', 'height=600,width=800');
+            printWindow.document.write('<html><head><title>Извештај - Хотел Де КОКА</title>');
+            printWindow.document.write('<style>body{font-family: Arial, sans-serif; padding: 20px;} table{width:100%; border-collapse: collapse;} th,td{border:1px solid #ddd; padding:8px; text-align:left;} th{background:#667eea; color:white;} .detail-row{display:flex; justify-content:space-between; padding:10px 0; border-bottom:1px solid #eee;} .detail-label{font-weight:600;} .detail-value{color:#667eea; font-weight:600;}</style>');
+            printWindow.document.write('</head><body>');
+            printWindow.document.write('<h1>🏨 Хотел Де КОКА</h1>');
+            printWindow.document.write('<h2>' + document.getElementById('reportTitle').textContent + '</h2>');
+            printWindow.document.write(printContent);
+            printWindow.document.write('</body></html>');
+            printWindow.document.close();
+            printWindow.print();
+        }
+
+        function closeReportModal() {
+            document.getElementById('reportModal').style.display = 'none';
+            currentReportData = null;
+        }
+
+        function openEditModal(index) {
+            const invoice = invoices[index];
+            document.getElementById('editIndex').value = index;
+            document.getElementById('editCompanyName').value = invoice.companyName || '';
+            document.getElementById('editInvoiceNumber').value = invoice.invoiceNumber || '';
+            document.getElementById('editBankAccount').value = invoice.bankAccount || '';
+            document.getElementById('editAmount').value = invoice.amount || '';
+            document.getElementById('editEntryDate').value = invoice.entryDate || '';
+            document.getElementById('editDueDate').value = invoice.dueDate || '';
+            document.getElementById('editNotes').value = invoice.notes || '';
+            document.getElementById('editModal').style.display = 'block';
+        }
+
+        function closeEditModal() {
+            document.getElementById('editModal').style.display = 'none';
+        }
+
+        async function deleteInvoice(index) {
+            if (confirm('Дали сте сигурни дека сакате да ја избришете оваа фактура?')) {
+                invoices.splice(index, 1);
+                showSyncStatus('loading', '⏳ Бришам...');
+                await saveInvoices();
+                showSyncStatus('success', '✓ Избришано!');
+                applyFilters();
+            }
+        }
+
+        document.getElementById('invoiceForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const invoice = {
+                companyName: document.getElementById('companyName').value,
+                invoiceNumber: document.getElementById('invoiceNumber').value,
+                bankAccount: document.getElementById('bankAccount').value,
+                amount: (parseFloat(document.getElementById('amount').value) || 0),
+                entryDate: document.getElementById('entryDate').value,
+                dueDate: document.getElementById('dueDate').value,
+                notes: document.getElementById('notes').value,
+                payments: []
+            };
+
+            // КРИТИЧНО: Провери за дупликат ПРЕД додавање
+            const duplicateKey = `${invoice.companyName}|${invoice.invoiceNumber}|${invoice.amount}|${invoice.entryDate}`;
+            const existingDuplicate = invoices.find(inv => {
+                const existingKey = `${inv.companyName}|${inv.invoiceNumber}|${inv.amount}|${inv.entryDate}`;
+                return existingKey === duplicateKey;
+            });
+
+            if (existingDuplicate) {
+                alert(`⚠️ ДУПЛИКАТ!\n\nОваа фактура веќе постои:\n\nФирма: ${invoice.companyName}\nБрој: ${invoice.invoiceNumber}\nСума: ${invoice.amount} ден\nДатум: ${invoice.entryDate}\n\nНе може да се додаде.`);
+                return; // НЕ додавај дупликат
+            }
+
+            // Ново: иницијален статус (unpaid/paid/partial) при додавање
+            const initialStatus = document.querySelector('input[name="initialStatus"]:checked')?.value || 'unpaid';
+
+            // Backwards-compatibility (ако некаде се користи isPaidCash)
+            document.getElementById('isPaidCash').checked = (initialStatus === 'paid');
+
+            if (initialStatus === 'paid') {
+                // Платено: цела сума како payment
+                invoice.payments.push({
+                    amount: invoice.amount,
+                    date: invoice.entryDate,
+                    note: 'Платено (иницијално)'
+                });
+            } else if (initialStatus === 'partial') {
+                const partialVal = parseFloat(document.getElementById('partialPaidAmount').value || 0);
+                if (!(partialVal > 0)) { alert('Внеси делумно платена сума!'); return; }
+                if (partialVal >= invoice.amount) { alert('Делумната сума мора да е помала од вкупната сума!'); return; }
+
+                invoice.payments.push({
+                    amount: partialVal,
+                    date: invoice.entryDate,
+                    note: 'Делумно платено (иницијално)'
+                });
+            }
+
+            invoices.push(invoice);
+            showSyncStatus('loading', '⏳ Зачувување...');
+            await saveInvoices();
+            showSyncStatus('success', '✓ Фактурата е зачувана!');
+            applyFilters();
+            closeAddInvoiceModal();
+
+            this.reset();
+            const partialInput = document.getElementById('partialPaidAmount');
+            if (partialInput) partialInput.value = '';
+            updateInitialPaymentUI();
+            document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('dueDate').value = new Date().toISOString().split('T')[0];
+            document.getElementById('isPaidCash').checked = false;
+        });
+
+        document.getElementById('editForm').addEventListener('submit', async function(e) {
+            e.preventDefault();
+
+            const index = parseInt(document.getElementById('editIndex').value);
+            const invoice = invoices[index];
+            
+            invoice.companyName = document.getElementById('editCompanyName').value;
+            invoice.invoiceNumber = document.getElementById('editInvoiceNumber').value;
+            invoice.bankAccount = document.getElementById('editBankAccount').value;
+            invoice.amount = (parseFloat(document.getElementById('editAmount').value) || 0);
+            invoice.entryDate = document.getElementById('editEntryDate').value;
+            invoice.dueDate = document.getElementById('editDueDate').value;
+            invoice.notes = document.getElementById('editNotes').value;
+
+            showSyncStatus('loading', '⏳ Зачувување...');
+            await saveInvoices();
+            showSyncStatus('success', '✓ Променето!');
+            closeEditModal();
+            applyFilters();
+        });
+
+        document.getElementById('globalSearch').addEventListener('input', applyFilters);
+        document.getElementById('filterStatus').addEventListener('change', applyFilters);
+        document.getElementById('filterCompany').addEventListener('input', applyFilters);
+        document.getElementById('filterAccount').addEventListener('input', applyFilters);
+        document.getElementById('filterInvoiceNumber').addEventListener('input', applyFilters);
+        document.getElementById('filterDateFrom').addEventListener('change', applyFilters);
+        document.getElementById('filterDateTo').addEventListener('change', applyFilters);
+
+        window.onclick = function(event) {
+            const editModal = document.getElementById('editModal');
+            const reportModal = document.getElementById('reportModal');
+            const paymentModal = document.getElementById('paymentModal');
+            if (event.target == editModal) {
+                closeEditModal();
+            }
+            if (event.target == reportModal) {
+                closeReportModal();
+            }
+            if (event.target == paymentModal) {
+                closePaymentModal();
+            }
+        }
+
+        // Initialize dates
+        document.getElementById('entryDate').value = new Date().toISOString().split('T')[0];
+        document.getElementById('dueDate').value = new Date().toISOString().split('T')[0];
+
+// --- Add Invoice Modal (UI only; не ја менува логиката на синхронизација/пресметки) ---
+function openAddInvoiceModal() {
+    const modal = document.getElementById('addInvoiceModal');
+    modal.style.display = 'block';
+
+    // Default dates when opening (ако се празни)
+    const today = new Date().toISOString().split('T')[0];
+    const entry = document.getElementById('entryDate');
+    const due = document.getElementById('dueDate');
+    if (entry && !entry.value) entry.value = today;
+    if (due && !due.value) due.value = today;
+
+    updateInitialPaymentUI();
+
+    setTimeout(() => {
+        const el = document.getElementById('companyName');
+        if (el) el.focus();
+    }, 50);
+}
+
+function closeAddInvoiceModal() {
+    document.getElementById('addInvoiceModal').style.display = 'none';
+}
+
+function updateInitialPaymentUI() {
+    const statusEl = document.querySelector('input[name="initialStatus"]:checked');
+    const status = statusEl ? statusEl.value : 'unpaid';
+    const group = document.getElementById('partialPaidGroup');
+    if (group) group.style.display = (status === 'partial') ? 'block' : 'none';
+}
+
+// Радио listener-и
+document.querySelectorAll('input[name="initialStatus"]').forEach(r => {
+    r.addEventListener('change', updateInitialPaymentUI);
+});
+updateInitialPaymentUI();
+
+// Click outside modal to close (не го препокрива постоечкиот window.onclick)
+window.addEventListener('click', function(event) {
+    const addModal = document.getElementById('addInvoiceModal');
+    if (event.target === addModal) closeAddInvoiceModal();
+});
+
+// ESC за затворање на модал
+document.addEventListener('keydown', function(event) {
+    if (event.key !== 'Escape') return;
+    const addModal = document.getElementById('addInvoiceModal');
+    if (addModal && addModal.style.display === 'block') closeAddInvoiceModal();
+});
+
+
+
+// ===== Enhancements (Modal UX) - safe patch over V3 =====
+(function () {
+    // Keep state only for Add Invoice modal
+    let __hk_formState = null;
+
+    function __hk_captureState(form) {
+        const state = {};
+        if (!form) return state;
+        form.querySelectorAll('input, textarea, select').forEach(el => {
+            const key = el.id || el.name;
+            if (!key) return;
+            if (el.type === 'checkbox' || el.type === 'radio') state[key] = el.checked;
+            else state[key] = el.value;
+        });
+        return state;
+    }
+
+    function __hk_hasChanged(form) {
+        if (!form || !__hk_formState) return false;
+        let changed = false;
+        form.querySelectorAll('input, textarea, select').forEach(el => {
+            const key = el.id || el.name;
+            if (!key || __hk_formState[key] === undefined) return;
+            const current = (el.type === 'checkbox' || el.type === 'radio') ? el.checked : el.value;
+            if (__hk_formState[key] !== current) changed = true;
+        });
+        return changed;
+    }
+
+    function __hk_trapFocus(modal) {
+        if (!modal) return;
+        if (modal.dataset && modal.dataset.hkTrap === '1') return; // only once
+        if (modal.dataset) modal.dataset.hkTrap = '1';
+
+        modal.addEventListener('keydown', (e) => {
+            if (e.key !== 'Tab') return;
+            const focusable = modal.querySelectorAll('button, [href], input, select, textarea, [tabindex]:not([tabindex="-1"])');
+            if (!focusable || focusable.length < 2) return;
+            const first = focusable[0];
+            const last = focusable[focusable.length - 1];
+
+            if (e.shiftKey) {
+                if (document.activeElement === first) {
+                    e.preventDefault();
+                    last.focus();
+                }
+            } else {
+                if (document.activeElement === last) {
+                    e.preventDefault();
+                    first.focus();
+                }
+            }
+        });
+    }
+
+    function __hk_setupMobileButton() {
+        const btn = document.querySelector('button[onclick="openAddInvoiceModal()"]');
+        if (!btn) return;
+        if (window.innerWidth <= 768) {
+            btn.style.position = 'fixed';
+            btn.style.bottom = '20px';
+            btn.style.left = '20px';
+            btn.style.zIndex = '999';
+            btn.style.boxShadow = '0 4px 12px rgba(102, 126, 234, 0.35)';
+        } else {
+            btn.style.position = 'static';
+            btn.style.bottom = '';
+            btn.style.left = '';
+            btn.style.zIndex = '';
+            btn.style.boxShadow = '';
+        }
+    }
+
+    // Wrap existing open/close functions from V3 (do NOT replace logic, just add UX)
+    if (typeof window.openAddInvoiceModal === 'function') {
+        const __hk_origOpen = window.openAddInvoiceModal;
+        window.openAddInvoiceModal = function () {
+            __hk_origOpen();
+
+            const modal = document.getElementById('addInvoiceModal');
+            const form = document.getElementById('invoiceForm');
+
+            // Save state for unsaved-changes warning
+            __hk_formState = __hk_captureState(form);
+
+            // Focus trap
+            __hk_trapFocus(modal);
+        };
+    }
+
+    if (typeof window.closeAddInvoiceModal === 'function') {
+        const __hk_origClose = window.closeAddInvoiceModal;
+        window.closeAddInvoiceModal = function () {
+            const form = document.getElementById('invoiceForm');
+            if (__hk_hasChanged(form)) {
+                const ok = confirm('Имате неофаќани промени. Сигурни ли сте дека сакате да затворите?');
+                if (!ok) return;
+            }
+            __hk_origClose();
+        };
+    }
+
+    // Ensure the add button stays usable on mobile
+    window.addEventListener('DOMContentLoaded', __hk_setupMobileButton);
+    window.addEventListener('resize', __hk_setupMobileButton);
+})();
+
+
+        // ============================================
+        // АВТОМАТИЗАЦИЈА (минимални промени)
+        // ============================================
+
+        // Вчитај при старт
+        window.addEventListener('DOMContentLoaded', async function() {
+            showToast('🔄 Вчитување...', 'info');
+            setTimeout(async () => {
+                await loadFromCloud();
+                showToast('✅ Вчитано!', 'success');
+            }, 2000);
+        });
+
+        // Периодично тивко вчитување (без toast)
+        setInterval(async () => {
+            console.log('🔄 Тивко вчитување...');
+            await loadFromCloud();
+        }, 60000);
+
+        // Зачувај при промени
+        const _origSave = saveInvoices;
+        window.saveInvoices = async function() {
+            await _origSave.call(this);
+            setTimeout(() => manualSync(), 800);
+        };
+
+        const _origDelete = deleteInvoice;
+        window.deleteInvoice = function(idx) {
+            if (confirm('Дали сте сигурни дека сакате да ја избришете оваа фактура?')) {
+                _origDelete.call(this, idx);
+                setTimeout(() => manualSync(), 800);
+            }
+        };
+
+    </script>
+</body>
+</html>
